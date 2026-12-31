@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jindal NMS — Network Monitoring System</title>
+<meta name="description" content="Jindal NMS — secure portal to the LibreNMS network monitoring dashboard.">
+<meta name="theme-color" content="#062a3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23046C8B'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23fff' stroke-opacity='.75' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23fff' stroke-opacity='.35' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #041c28;
+    --bg2: #062a3a;
+    --accent: #22d3ee;
+    --accent2: #38bdf8;
+    --brand: #046C8B;
+    --text: #e6f6fb;
+    --muted: #9ec5d4;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 32px 18px;
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(1200px 700px at 85% -10%, rgba(34, 211, 238, .16), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(4, 108, 139, .45), transparent 60%),
+      linear-gradient(160deg, var(--bg) 0%, var(--bg2) 55%, #073a4f 100%);
+    overflow-x: hidden;
+  }
+  .grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(158, 197, 212, .07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(158, 197, 212, .07) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(ellipse at center, black 25%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 78%);
+    pointer-events: none;
+  }
+  .card {
+    position: relative;
+    z-index: 1;
+    width: min(560px, 100%);
+    padding: 44px 36px 34px;
+    text-align: center;
+    border-radius: 26px;
+    background: linear-gradient(180deg, rgba(8, 45, 62, .82), rgba(4, 28, 40, .86));
+    border: 1px solid rgba(125, 211, 252, .18);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .06);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    animation: rise .7s cubic-bezier(.2, .8, .2, 1) both;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px) scale(.985); }
+    to { opacity: 1; transform: none; }
+  }
+  .radar {
+    position: relative;
+    width: 108px;
+    height: 108px;
+    margin: 0 auto 22px;
+    display: grid;
+    place-items: center;
+  }
+  .radar .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid rgba(34, 211, 238, .5);
+    animation: pulse 2.6s ease-out infinite;
+  }
+  .radar .r1 { width: 108px; height: 108px; animation-delay: 0s; }
+  .radar .r2 { width: 108px; height: 108px; animation-delay: .85s; }
+  .radar .r3 { width: 108px; height: 108px; animation-delay: 1.7s; }
+  @keyframes pulse {
+    0% { transform: scale(.52); opacity: .95; }
+    100% { transform: scale(1.08); opacity: 0; }
+  }
+  .radar .core {
+    width: 62px;
+    height: 62px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, #0891b2, var(--brand));
+    box-shadow: 0 12px 30px rgba(4, 108, 139, .55), inset 0 1px 0 rgba(255, 255, 255, .25);
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: .5px;
+    color: #fff;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(30px, 6vw, 40px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    background: linear-gradient(100deg, #ffffff 20%, #7ee7fb 80%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 24px 0 22px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    color: #c9f3ff;
+    background: rgba(34, 211, 238, .09);
+    border: 1px solid rgba(34, 211, 238, .25);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, .7);
+    animation: blink 1.6s ease-out infinite;
+  }
+  @keyframes blink {
+    0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .65); }
+    70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #03222e;
+    text-decoration: none;
+    background: linear-gradient(100deg, #67e8f9, #22d3ee 55%, #38bdf8);
+    box-shadow: 0 14px 34px rgba(34, 211, 238, .28);
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+  }
+  .btn:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 18px 40px rgba(34, 211, 238, .38); }
+  .btn:active { transform: translateY(0); }
+  .btn:focus-visible { outline: 3px solid #a5f3fc; outline-offset: 3px; }
+  .hint { margin: 16px 0 0; font-size: 13.5px; color: var(--muted); }
+  .hint b { color: #e0f7ff; }
+  .note {
+    margin: 22px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid rgba(125, 211, 252, .12);
+    font-size: 12.5px;
+    color: #86aebb;
+    line-height: 1.5;
+  }
+  footer {
+    position: relative;
+    z-index: 1;
+    color: #6f97a6;
+    font-size: 12.5px;
+    letter-spacing: .04em;
+  }
+  @media (max-width: 420px) {
+    .card { padding: 34px 22px 26px; border-radius: 22px; }
+    .radar, .radar .r1, .radar .r2, .radar .r3 { width: 92px; height: 92px; }
+    .radar .core { width: 54px; height: 54px; border-radius: 15px; font-size: 19px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .radar .ring, .dot { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="grid" aria-hidden="true"></div>
+<main class="card">
+  <div class="radar" aria-hidden="true">
+    <span class="ring r1"></span>
+    <span class="ring r2"></span>
+    <span class="ring r3"></span>
+    <div class="core">JN</div>
+  </div>
+  <h1>Jindal NMS</h1>
+  <p class="sub">Network Monitoring System</p>
+  <div class="status" role="status">
+    <span class="dot" aria-hidden="true"></span>
+    <span>Secure connection ready</span>
+  </div>
+  <a id="open-btn" class="btn" href="https://florists-gas-eclipse-tough.trycloudflare.com" rel="noopener noreferrer">
+    Open LibreNMS Dashboard
+    <span aria-hidden="true">→</span>
+  </a>
+  <p class="hint">Redirecting automatically in <b id="count">3</b> seconds…</p>
+  <p class="note">This portal forwards you to the live Jindal NMS server secured with HTTPS.<br>Monitored 24×7 · Polling, alerts, syslog &amp; SNMP traps</p>
+</main>
+<footer>Powered by LibreNMS</footer>
+<script src="live-url.js"></script>
+<script>
+(function () {
+  var btn = document.getElementById('open-btn');
+  var url = (window.NMS_LIVE_URL || btn.getAttribute('href') || '').trim();
+  if (url) { btn.setAttribute('href', url); }
+  var count = 3;
+  var el = document.getElementById('count');
+  var timer = setInterval(function () {
+    count -= 1;
+    if (el) { el.textContent = count > 0 ? count : 0; }
+    if (count <= 0) {
+      clearInterval(timer);
+      if (url) { window.location.replace(url); }
+    }
+  }, 1000);
+})();
+</script>
+</body>
+</html>
