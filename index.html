@@ -173,9 +173,38 @@
   footer {
     position: relative;
     z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
     color: #6f97a6;
     font-size: 12.5px;
     letter-spacing: .04em;
+    text-align: center;
+  }
+  footer .credit {
+    color: #a9cfdd;
+    font-size: 13px;
+    letter-spacing: .02em;
+  }
+  footer .credit strong {
+    color: #eaf9ff;
+    font-weight: 700;
+  }
+  footer .heart {
+    display: inline-block;
+    color: #ff5a76;
+    font-size: 15px;
+    line-height: 1;
+    margin-left: 2px;
+    transform-origin: center;
+    animation: heart-beat 1.5s ease-in-out infinite;
+  }
+  @keyframes heart-beat {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.28); }
+    45% { transform: scale(.94); }
+    65% { transform: scale(1.12); }
   }
   @media (max-width: 420px) {
     .card { padding: 34px 22px 26px; border-radius: 22px; }
@@ -183,7 +212,7 @@
     .radar .core { width: 54px; height: 54px; border-radius: 15px; font-size: 19px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .card, .radar .ring, .dot { animation: none; }
+    .card, .radar .ring, .dot, footer .heart { animation: none; }
   }
 </style>
 </head>
@@ -209,7 +238,10 @@
   <p class="hint">Redirecting automatically in <b id="count">3</b> seconds…</p>
   <p class="note">This portal forwards you to the live Jindal NMS server secured with HTTPS.<br>Monitored 24×7 · Polling, alerts, syslog &amp; SNMP traps</p>
 </main>
-<footer>Powered by LibreNMS</footer>
+<footer>
+  <span>Powered by LibreNMS</span>
+  <span class="credit">Developed by <strong>Sanjay IT Department</strong> with <span class="heart" role="img" aria-label="love">&#10084;&#65039;</span></span>
+</footer>
 <script src="live-url.js"></script>
 <script>
 (function () {
