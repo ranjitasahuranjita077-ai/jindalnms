@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Deployed on Cloudflare Pages: https://jindalnms.pages.dev — live URL auto-synced from the Jindal NMS server via GitHub Pages live-url.js -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -235,7 +236,7 @@
     Open LibreNMS Dashboard
     <span aria-hidden="true">→</span>
   </a>
-  <p class="hint">Redirecting automatically in <b id="count">3</b> seconds…</p>
+  <p class="hint">Redirecting automatically in <b id="count">5</b> seconds…</p>
   <p class="note">This portal forwards you to the live Jindal NMS server secured with HTTPS.<br>Monitored 24×7 · Polling, alerts, syslog &amp; SNMP traps</p>
 </main>
 <footer>
@@ -248,7 +249,7 @@
   var btn = document.getElementById('open-btn');
   var url = (window.NMS_LIVE_URL || btn.getAttribute('href') || '').trim();
   if (url) { btn.setAttribute('href', url); }
-  var count = 3;
+  var count = 5;
   var el = document.getElementById('count');
   var timer = setInterval(function () {
     count -= 1;
